@@ -1,0 +1,648 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ember Simulator</title>
+<style>
+  :root {
+    --bg: #0e0d0f; --panel: #17151a; --panel-2: #201d24; --line: #2e2a33;
+    --text: #eee8e2; --muted: #9a9198; --ember: #ff4a2e; --ember-soft: #ff4a2e33; --ok: #7fc99a; --warn: #f3b04a;
+    --ui: "Segoe UI", system-ui, -apple-system, sans-serif; --mono: "Cascadia Mono", Consolas, ui-monospace, monospace;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 14px/1.45 var(--ui); height: 100vh; overflow: hidden; }
+  .app { display: grid; grid-template-columns: minmax(0, 1fr) 360px; height: 100vh; }
+  .stage { position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); gap: 18px; padding: 18px; min-width: 0; min-height: 0; overflow: hidden; }
+  .tiewrap { position: relative; min-height: 0; display: flex; align-items: center; overflow: hidden; }
+  #tie { height: 100%; cursor: crosshair; }
+  .loupe { position: relative; border: 1px solid var(--line); border-radius: 14px; overflow: hidden; background: #08070a; min-width: 0; }
+  #loupe { width: 100%; height: 100%; display: block; }
+  .tag { position: absolute; left: 14px; top: 12px; font: 600 11px/1 var(--ui); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+  .now { position: absolute; left: 14px; bottom: 14px; right: 14px; }
+  .now h2 { margin: 0 0 2px; font: 600 24px/1.15 var(--ui); }
+  .now p { margin: 0; color: var(--muted); font-size: 13px; max-width: 60ch; }
+  .rail { border-left: 1px solid var(--line); background: var(--panel); overflow-y: auto; padding: 18px; display: flex; flex-direction: column; gap: 18px; }
+  .rail h1 { margin: 0; font: 650 22px/1 var(--ui); letter-spacing: .01em; }
+  .rail h1 span { color: var(--ember); }
+  .sub { margin: 6px 0 0; color: var(--muted); font-size: 12px; }
+  section { display: flex; flex-direction: column; gap: 9px; }
+  h3 { margin: 0; font: 600 12px/1 var(--ui); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); display: flex; justify-content: space-between; }
+  h3 small { text-transform: none; letter-spacing: 0; font-weight: 400; }
+  .shows { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  button { font: 600 13px/1 var(--ui); color: var(--text); background: var(--panel-2); border: 1px solid var(--line); border-radius: 10px; padding: 9px 10px; cursor: pointer; text-align: left; }
+  button:hover { border-color: #4a434f; }
+  button[aria-pressed="true"] { border-color: var(--ember); background: var(--ember-soft); }
+  button:focus-visible, input:focus-visible { outline: 2px solid var(--ember); outline-offset: 2px; }
+  .row { display: flex; gap: 8px; align-items: center; }
+  .row > * { flex: 1; }
+  .btn-hw { text-align: center; padding: 14px; font-size: 14px; user-select: none; touch-action: none; }
+  .btn-hw.down { background: var(--ember-soft); border-color: var(--ember); }
+  input[type=range] { width: 100%; accent-color: var(--ember); }
+  .kv { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; font-size: 13px; }
+  .kv dt { color: var(--muted); }
+  .kv dd { margin: 0; font: 600 13px/1.3 var(--mono); text-align: right; font-variant-numeric: tabular-nums; }
+  .pill { font: 600 10px/1 var(--mono); padding: 3px 6px; border-radius: 99px; background: var(--panel-2); border: 1px solid var(--line); color: var(--muted); }
+  .pill.on { color: #1a0f0c; background: var(--ember); border-color: var(--ember); }
+  .pill.okc { color: #0c1a10; background: var(--ok); border-color: var(--ok); }
+  .bars { display: grid; grid-template-columns: repeat(16, 1fr); gap: 3px; height: 54px; align-items: end; }
+  .bars i { display: block; background: var(--ember); border-radius: 2px 2px 0 0; min-height: 1px; opacity: .85; }
+  .note { margin: 0; color: var(--muted); font-size: 12px; }
+  .seg { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+  .seg button { text-align: center; }
+  .prox { position: relative; height: 34px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel-2); overflow: hidden; }
+  .prox .zone { position: absolute; top: 0; bottom: 0; background: #ff4a2e22; }
+  .prox .mark { position: absolute; top: 0; bottom: 0; width: 1px; background: #ffffff33; }
+  .prox .dot { position: absolute; top: 8px; width: 16px; height: 16px; margin-left: -8px; border-radius: 50%; background: var(--text); transition: left .1s linear; }
+  .prox .lbl { position: absolute; bottom: 2px; font: 9px/1 var(--mono); color: var(--muted); margin-left: 3px; }
+  footer { color: var(--muted); font-size: 11.5px; margin-top: auto; }
+  footer code { font: 11px var(--mono); color: var(--text); }
+  @media (max-width: 860px) {
+    body { overflow: auto; height: auto; }
+    .app { grid-template-columns: 1fr; height: auto; }
+    .stage { height: 78vh; padding: 16px; }
+    .rail { border-left: 0; border-top: 1px solid var(--line); }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <main class="stage">
+    <div class="tiewrap"><canvas id="tie" aria-label="Whole tie; click to move the loupe"></canvas></div>
+    <div class="loupe">
+      <canvas id="loupe" aria-label="Magnified section of the tie"></canvas>
+      <div class="tag" id="loupeTag">Loupe</div>
+      <div class="now"><h2 id="showName">—</h2><p id="showDesc"></p></div>
+    </div>
+  </main>
+
+  <aside class="rail">
+    <div>
+      <h1><span>Ember</span> simulator</h1>
+      <p class="sub">3,699 LEDs at their real PCB positions · 8-bit BCM · 1/16 scan · 50 fps · integer animation code</p>
+    </div>
+
+    <section>
+      <h3>Shows <small id="cycleInfo"></small></h3>
+      <div class="shows" id="shows"></div>
+      <div class="row">
+        <button id="autoBtn" aria-pressed="true">Auto-cycle</button>
+        <button id="fastBtn" aria-pressed="false">Demo pace (20 s)</button>
+      </div>
+    </section>
+
+    <section>
+      <h3>Someone in front of you <small id="proxState">alone</small></h3>
+      <div class="prox" id="proxBar">
+        <div class="zone" id="zoneNear"></div>
+        <div class="mark" id="mark60"></div><div class="mark" id="mark90"></div>
+        <span class="lbl" id="lbl60">60</span><span class="lbl" id="lbl90">90 cm</span>
+        <div class="dot" id="proxDot"></div>
+      </div>
+      <input type="range" id="dist" min="10" max="200" value="200" aria-label="Distance to the nearest person in cm">
+      <div class="seg">
+        <button data-d="200">Alone</button><button data-d="85">Chatting</button><button data-d="30">Slow dance</button>
+      </div>
+      <dl class="kv">
+        <dt>ToF reading (10 Hz, ±1.5 cm noise)</dt><dd id="tof">—</dd>
+        <dt>Calm mix</dt><dd id="mixOut">0 %</dd>
+      </dl>
+      <p class="note">Closer than 60 cm for 1.5 s → 2 s crossfade into Breathe. Further than 90 cm for 5 s → back.</p>
+    </section>
+
+    <section>
+      <h3>Button behind the knot <small id="btnInfo">on · brightness 100 %</small></h3>
+      <button class="btn-hw" id="hwBtn">Press · double-press · hold 2 s</button>
+      <p class="note">Click = next show · double-click = brightness 100/60/35 % · hold 2 s = off/on. Keyboard: space.</p>
+    </section>
+
+    <section>
+      <h3>View</h3>
+      <div class="seg" id="viewSeg">
+        <button data-v="fabric" aria-pressed="true">Through fabric</button>
+        <button data-v="bare" aria-pressed="false">Bare flex</button>
+        <button data-v="duty" aria-pressed="false">Duty map</button>
+      </div>
+    </section>
+
+    <section>
+      <h3>Electrical model <span class="pill" id="capPill">cap idle</span></h3>
+      <dl class="kv">
+        <dt>Average fill</dt><dd id="fill">—</dd>
+        <dt>LED current</dt><dd id="iLed">—</dd>
+        <dt>Overhead (drivers, MCU, ToF)</dt><dd id="iOver">—</dd>
+        <dt>Battery current / power</dt><dd id="iTot">—</dd>
+        <dt>Battery life at this rate</dt><dd id="life">—</dd>
+        <dt>Peak scan-line current</dt><dd id="iLine">—</dd>
+      </dl>
+      <div class="bars" id="bars" aria-label="Current per scan line"></div>
+      <p class="note">Per LED: 4.77 mA peak (R_EXT 3.9 k), 1/16 duty → 0.283 mA at full. Firmware caps the average fill at 25 % (316 mA).
+        Scan: 16 lines × 62.5 µs = 1 kHz refresh; one 8-bit line loads in 25.6 µs over 4 chains at 20 MHz. Values are 8-bit duty after a 2.2 gamma table, so the dim end of Breathe steps in whole duty units, as the real drivers do.</p>
+    </section>
+
+    <footer>LED positions from <code>led_map.js</code>, written by <code>hardware/scripts/geometry.py</code> (same source as the schematic and PCB). Numbers match <code>docs/power_model.py</code>.</footer>
+  </aside>
+</div>
+
+<script src="led_map.js"></script>
+<script>
+"use strict";
+// ============================================================ geometry
+const M = window.LED_MAP;
+const N = M.leds.length;
+const LX = new Float32Array(N), LY = new Float32Array(N);
+const ROW = new Int16Array(N), COL = new Int16Array(N), SCAN = new Uint8Array(N);
+let C_MIN = 99, C_MAX = -99, R_MAX = 0;
+M.leds.forEach((l, i) => { LX[i] = l[0]; LY[i] = l[1]; ROW[i] = l[2]; COL[i] = l[3]; SCAN[i] = l[4];
+  C_MIN = Math.min(C_MIN, l[3]); C_MAX = Math.max(C_MAX, l[3]); R_MAX = Math.max(R_MAX, l[2]); });
+const COLS = C_MAX - C_MIN + 1, ROWS = R_MAX + 1;
+const GRID = new Int16Array(ROWS * COLS).fill(-1);           // (row, col) -> LED index, -1 = no LED
+for (let i = 0; i < N; i++) GRID[ROW[i] * COLS + (COL[i] - C_MIN)] = i;
+const at = (r, c) => (r < 0 || r >= ROWS || c < C_MIN || c > C_MAX) ? -1 : GRID[r * COLS + (c - C_MIN)];
+const BOTTOM = new Int16Array(COLS), TOPROW = new Int16Array(COLS);   // lowest / highest LED row per column
+for (let c = 0; c < COLS; c++) { BOTTOM[c] = -1; TOPROW[c] = ROWS; }
+for (let i = 0; i < N; i++) { const c = COL[i] - C_MIN; BOTTOM[c] = Math.max(BOTTOM[c], ROW[i]); TOPROW[c] = Math.min(TOPROW[c], ROW[i]); }
+const HALFW = new Int16Array(ROWS);                          // widest |col| per row
+for (let i = 0; i < N; i++) HALFW[ROW[i]] = Math.max(HALFW[ROW[i]], Math.abs(COL[i]));
+
+// ============================================================ integer toolbox (ports 1:1 to C: uint8_t LUTs, xorshift32)
+const SIN = new Uint8Array(256);                             // 0..255, SIN[0] = 128
+for (let i = 0; i < 256; i++) SIN[i] = Math.round(127.5 + 127.5 * Math.sin(i * 2 * Math.PI / 256));
+const GAMMA16 = new Uint16Array(256);                        // perceived level -> duty in 8.8 fixed point
+for (let i = 0; i < 256; i++) GAMMA16[i] = Math.round(255 * 256 * Math.pow(i / 255, 2.2));
+let seed = 0x1234abcd >>> 0;
+function rnd() { seed ^= seed << 13; seed >>>= 0; seed ^= seed >>> 17; seed ^= seed << 5; seed >>>= 0; return seed; }
+const rand8 = () => rnd() & 255;
+const hash = (a, b, c) => { let h = (a * 374761393 + b * 668265263 + c * 2246822519) >>> 0; h = ((h ^ (h >>> 13)) * 1274126177) >>> 0; return (h ^ (h >>> 16)) & 255; };
+const lerp8 = (a, b, f) => a + (((b - a) * f) >> 8);
+function vnoise(x8, y8, z) {                                 // value noise, coords in 1/256 cells
+  const xi = x8 >> 8, yi = y8 >> 8, fx = x8 & 255, fy = y8 & 255;
+  const a = lerp8(hash(xi, yi, z), hash(xi + 1, yi, z), fx), b = lerp8(hash(xi, yi + 1, z), hash(xi + 1, yi + 1, z), fx);
+  return lerp8(a, b, fy);
+}
+const clamp8 = v => v < 0 ? 0 : v > 255 ? 255 : v;
+
+// ============================================================ shows: write perceived level 0..255 per LED into out[]
+// t is milliseconds since start (uint32 in firmware), dt the frame step (20 ms).
+const SHOWS = [];
+function show(name, desc, frame, init) { SHOWS.push({ name, desc, frame, init: init || (() => ({})) }); }
+
+// sinQ: phase 0..65535 -> 0..255*256, linear between the 256 LUT entries (smooth slow motion, no stepping)
+const sinQ = ph => { ph &= 65535; const i = ph >> 8, f = ph & 255; return (SIN[i] << 8) + (SIN[(i + 1) & 255] - SIN[i]) * f; };
+// dot: a soft, anti-aliased spot of light at a sub-LED position (row and col in Q8), radius in Q8 LEDs. Brightness
+// falls off smoothly with the exact distance, so a moving dot glides between LEDs instead of hopping (max-combined).
+function dot(out, r8, c8, v, rad8) {
+  const R2 = rad8 * rad8, rr = (rad8 >> 8) + 1, r0 = r8 >> 8, c0 = c8 >> 8;
+  for (let r = r0 - rr; r <= r0 + rr + 1; r++) for (let c = c0 - rr; c <= c0 + rr + 1; c++) {
+    const i = at(r, c); if (i < 0) continue;
+    const dr = (r << 8) - r8, dc = (c << 8) - c8, d2 = dr * dr + dc * dc;
+    if (d2 >= R2) continue;
+    const f = 256 - ((d2 * 256) / R2 | 0), val = (v * ((f * f) >> 8)) >> 8;   // (1 - d^2/R^2)^2 falloff
+    if (val > out[i]) out[i] = val;
+  }
+}
+
+show("Breathe", "The calm mode. The whole tie breathes dimly on a 10 s cycle, slightly brighter near the knot.",
+  (out, t) => {
+    const b = sinQ(((t * 65536 / 10000) | 0) + 49152) >> 8;      // starts at the bottom of the breath
+    const level = 22 + ((b * 70) >> 8);
+    for (let i = 0; i < N; i++) out[i] = (level * (256 - ((ROW[i] * 110) / R_MAX | 0))) >> 8;
+  });
+
+show("Tide", "Long soft swells, about 25 cm apart, rolling slowly from the knot to the tip with a curved front.",
+  (out, t) => {
+    const p1 = (t * 65536 / 8000) | 0, p2 = (t * 65536 / 13000) | 0;
+    for (let i = 0; i < N; i++) {
+      const r = ROW[i], c = COL[i], bend = c * c * 90;             // the front curves: centre leads, edges lag
+      const s1 = sinQ(r * 550 - p1 + bend), s2 = sinQ(r * 920 - p2 + bend + 20000);
+      const s = ((s1 * 166 + s2 * 90) >> 8) >> 8;                 // 0..255
+      out[i] = (10 + ((s * s) >> 8) * 150 / 255) | 0;             // soft crests, wide calm troughs
+    }
+  });
+
+show("Silk", "A low-contrast sheen drifting diagonally across the tie, like light sliding over moving silk.",
+  (out, t) => {
+    const dx = (t / 9) | 0, dy = (t / 6) | 0, ex = (t / 7) | 0, ey = (t / 11) | 0;
+    for (let i = 0; i < N; i++) {
+      const r = ROW[i], c = COL[i];
+      const u = r * 20 + c * 34, v = r * 20 - c * 34;             // stretched along the diagonal, like a weave
+      const n = (vnoise(u + dx + 9000, (v >> 2) + dy, 0) * 3 + vnoise(u * 2 - ex + 9000, (v >> 1) + ey, 7)) >> 2;
+      const d = Math.abs(n - 140);                                // thin bright ridges where the noise crosses 140
+      out[i] = 16 + (d < 30 ? ((30 - d) * (30 - d) * 110 / 900) | 0 : 0);
+    }
+  });
+
+show("Candlelight", "The lower blade glows with a slow, irregular candle flicker that rises gently towards the knot.",
+  (out, t) => {
+    const r0 = (R_MAX * 0.3) | 0;
+    for (let i = 0; i < N; i++) {
+      const r = ROW[i], c = COL[i];
+      if (r < r0) { out[i] = 0; continue; }
+      const tongue = vnoise(c * 70 + 5000, r * 14 + (t >> 2), 9);        // flame tongues licking upwards
+      const g = clamp8((((r - r0) * 256 / (R_MAX - r0)) | 0) + ((tongue - 128) >> 1)), gg = (g * g) >> 8;
+      const tt = t - (R_MAX - r) * 7;                                     // the flicker climbs the blade
+      const f = 150 + ((vnoise((tt * 256 / 700) | 0, 0, 3) * 55 + vnoise((tt * 256 / 2300) | 0, 40, 5) * 50) >> 8);
+      const hw = HALFW[r] || 1, w = 256 - ((c * c * 128) / (hw * hw) | 0);  // a soft centre line
+      out[i] = (((gg * f) >> 8) * w) >> 8;
+    }
+  });
+
+show("Fireflies", "A dozen soft points fade in and out at random spots and drift slowly.",
+  (out, t, s, dt) => {
+    out.fill(0);
+    while (s.f.length < 12) s.f.push(firefly());
+    for (const f of s.f) {
+      f.age += dt;
+      f.vr += (rand8() - 128) >> 4; f.vc += (rand8() - 128) >> 5;        // wander
+      f.vr = Math.max(-40, Math.min(40, f.vr)); f.vc = Math.max(-20, Math.min(20, f.vc));
+      f.r += f.vr >> 2; f.c += f.vc >> 2;
+      const hw = HALFW[Math.max(0, Math.min(R_MAX, f.r >> 8))] << 8;
+      if (f.c > hw) { f.c = hw; f.vc = -f.vc; } else if (f.c < -hw) { f.c = -hw; f.vc = -f.vc; }
+      const b = sinQ(((f.age * 32768) / f.life) | 0) >> 8;                // 0 -> 255 -> 0 over its life
+      dot(out, f.r, f.c, (b * 220) >> 8, 420);
+    }
+    s.f = s.f.filter(f => f.age < f.life);
+  }, () => ({ f: [] }));
+function firefly() {
+  return { r: rnd() % (R_MAX * 256), c: (rnd() % (16 * 256)) - 8 * 256, vr: 0, vc: 0, age: 0, life: 3500 + (rnd() % 3500) };
+}
+
+show("Pinstripe", "One classic pattern: thin diagonal stripes on a dim ground, drifting very slowly, with a faint sheen.",
+  (out, t) => {
+    const P = 9 * 256, drift = (t * 256 / 2500) | 0;               // one row every 2.5 s
+    for (let i = 0; i < N; i++) {
+      const r = ROW[i], c = COL[i];
+      const u = (((r - c) * 256 + drift) % P + P) % P, d = Math.min(u, P - u);
+      const stripe = d < 400 ? ((400 - d) * (400 - d) / 1000) | 0 : 0;  // soft, about one LED wide
+      const sheen = 200 + ((SIN[(r * 2 - (t >> 5)) & 255] * 56) >> 8);
+      out[i] = ((14 + Math.min(200, stripe)) * sheen) >> 8;
+    }
+  });
+
+show("Meteor", "Every few seconds one soft streak glides down the tie with a long fading tail.",
+  (out, t, s) => {
+    for (let i = 0; i < N; i++) s.tr[i] = (s.tr[i] * 243) >> 8;        // the tail fades over ~1 s
+    if (t >= s.next && s.m.length < 2) {
+      s.m.push({ r: -4 * 256, c: (rnd() % (12 * 256)) - 6 * 256, vr: 300 + (rnd() % 120), vc: (rand8() - 128) >> 4 });
+      s.next = t + 2500 + (rnd() % 2500);
+    }
+    for (const m of s.m) { m.r += m.vr; m.c += m.vc; dot(s.tr, m.r, m.c, 235, 340); }
+    s.m = s.m.filter(m => (m.r >> 8) < R_MAX + 8);
+    out.set(s.tr);
+  }, () => ({ tr: new Uint8Array(N), m: [], next: 0 }));
+
+show("Pulse", "Every 4 s one slow, soft ring spreads from the knot down to the tip.",
+  (out, t) => {
+    const ph = t % 4000, front = (ph * R_MAX * 256 / 2600) | 0;     // Q8 rows: knot to tip in 2.6 s
+    for (let i = 0; i < N; i++) {
+      const r = ROW[i], c = COL[i];
+      const d = Math.abs((r << 8) + c * c * 40 - front) >> 8;      // arc: the centre leads
+      const fade = 256 - ((r * 120 / R_MAX) | 0);
+      out[i] = 8 + (d < 22 ? ((((22 - d) * (22 - d) * 190 / 484) | 0) * fade) >> 8 : 0);
+    }
+  });
+
+// ============================================================ hardware model (numbers from docs/power_model.py)
+const HW = { iPeak: 18.6 / 3.9, blank: 0.95, scan: 16, overhead: 54.3, usable: 1500 * 0.85, cap: 0.25, vbat: 3.7 };
+HW.iFull = HW.iPeak / HW.scan * HW.blank;                    // mA per LED at duty 255
+const BRIGHT = [256, 154, 90];                               // OE dimming steps (Q8)
+
+// ============================================================ state
+const st = {
+  t: 0, cur: 1, prev: -1, xfade: 256, auto: true, fast: false, lastSwitch: 0,
+  on: true, power: 256, bright: 0,
+  dist: 200, tof: 200, near: false, nearMs: 0, farMs: 0, mix: 0, lastTof: 0,
+  view: "fabric", loupeY: 260,
+};
+const showState = SHOWS.map(s => s.init());
+const bufA = new Uint8Array(N), bufB = new Uint8Array(N), bufC = new Uint8Array(N), duty = new Uint8Array(N);
+const d16 = new Uint32Array(N), dErr = new Uint8Array(N);
+const lineMa = new Float32Array(16);
+let capOn = false, iLedNow = 0;
+
+function step(dt) {
+  st.t += dt;
+  const t = st.t;
+  // ---- proximity: ToF at 10 Hz with noise, hysteresis timers
+  if (t - st.lastTof >= 100) {
+    st.lastTof = t;
+    st.tof = st.dist + ((rand8() - 128) * 1.5 / 128);
+    if (!st.near) { st.nearMs = st.tof < 60 ? st.nearMs + 100 : 0; if (st.nearMs >= 1500) { st.near = true; st.farMs = 0; } }
+    else { st.farMs = st.tof > 90 ? st.farMs + 100 : 0; if (st.farMs >= 5000) { st.near = false; st.nearMs = 0; } }
+  }
+  st.mix = Math.max(0, Math.min(256, st.mix + (st.near ? 1 : -1) * (256 * dt / 2000)));
+  // ---- auto-cycle (shows 1..7; Breathe is the calm mode)
+  const period = st.fast ? 20000 : 120000;
+  if (st.auto && !st.near && t - st.lastSwitch >= period) nextShow();
+  // ---- render shows
+  SHOWS[st.cur].frame(bufA, t, showState[st.cur], dt);
+  if (st.xfade < 256 && st.prev >= 0) {
+    SHOWS[st.prev].frame(bufB, t, showState[st.prev], dt);
+    for (let i = 0; i < N; i++) bufA[i] = lerp8(bufB[i], bufA[i], st.xfade);
+    st.xfade = Math.min(256, st.xfade + (256 * dt / 1000));
+  }
+  const m = st.mix | 0;
+  if (m > 0) { SHOWS[0].frame(bufC, t, showState[0], dt); for (let i = 0; i < N; i++) bufA[i] = lerp8(bufA[i], bufC[i], m); }
+  // ---- power fade, brightness (OE), gamma, current cap
+  st.power = Math.max(0, Math.min(256, st.power + (st.on ? 1 : -1) * (256 * dt / 500)));
+  const gain = (BRIGHT[st.bright] * st.power) >> 8;
+  let sum16 = 0;
+  for (let i = 0; i < N; i++) { const d = (GAMMA16[bufA[i]] * gain) >>> 8; d16[i] = d; sum16 += d; }
+  const allowed = N * 255 * 256 * HW.cap;
+  capOn = sum16 > allowed;
+  const k = capOn ? Math.floor(allowed * 256 / sum16) : 256;
+  // temporal dithering: carry each LED's sub-step remainder to its next frame, so dim fades move in fractions of a
+  // duty unit on average instead of jumping 1/255 at a time (C: uint16_t duty in 8.8, uint8_t remainder per LED)
+  let sum = 0;
+  for (let i = 0; i < N; i++) { const a = ((d16[i] * k) >>> 8) + dErr[i]; const d = Math.min(255, a >> 8); dErr[i] = a & 255; duty[i] = d; sum += d; }
+  iLedNow = sum / 255 * HW.iFull;
+  lineMa.fill(0);
+  for (let i = 0; i < N; i++) lineMa[SCAN[i]] += duty[i] / 255 * HW.iPeak;
+}
+
+function nextShow(k) {
+  const n = k !== undefined ? k : (st.cur % (SHOWS.length - 1)) + 1;
+  if (n === st.cur) return;
+  st.prev = st.cur; st.cur = n; st.xfade = 0; st.lastSwitch = st.t;
+  showState[n] = SHOWS[n].init();
+  updateUi();
+}
+
+// ============================================================ drawing
+const tieC = document.getElementById("tie"), loupeC = document.getElementById("loupe");
+const tctx = tieC.getContext("2d"), lctx = loupeC.getContext("2d");
+const Y_TOP = -38, Y_BOT = M.flex_len + 6;                    // mm drawn: collar + knot above the flex top
+const FAB = 2.0;                                             // fabric blade overhang each side, mm
+
+function tiePath(ctx, s, ox, oy) {                           // fabric blade outline (flex outline + overhang)
+  const o = M.outline, w0 = M.w_top / 2 + FAB, w1 = M.w_max / 2 + FAB, ys = o[3][1];
+  ctx.beginPath();
+  ctx.moveTo(ox - w0 * s, oy + 30 * s); ctx.lineTo(ox + w0 * s, oy + 30 * s);
+  ctx.lineTo(ox + w1 * s, oy + ys * s); ctx.lineTo(ox, oy + (M.flex_len + FAB * 1.4) * s); ctx.lineTo(ox - w1 * s, oy + ys * s);
+  ctx.closePath();
+}
+function knot(ctx, s, ox, oy) {
+  ctx.fillStyle = "#141216";                                 // collar band
+  ctx.fillRect(ox - 34 * s, oy - 38 * s, 68 * s, 12 * s);
+  const g = ctx.createLinearGradient(ox - 22 * s, 0, ox + 22 * s, 0);
+  g.addColorStop(0, "#0c0b0d"); g.addColorStop(0.5, "#1d1a20"); g.addColorStop(1, "#0c0b0d");
+  ctx.fillStyle = g;
+  ctx.beginPath();
+  ctx.moveTo(ox - 22 * s, oy - 30 * s); ctx.lineTo(ox + 22 * s, oy - 30 * s);
+  ctx.lineTo(ox + 15 * s, oy + 42 * s); ctx.quadraticCurveTo(ox, oy + 48 * s, ox - 15 * s, oy + 42 * s);
+  ctx.closePath(); ctx.fill();
+  ctx.strokeStyle = "#2a252e"; ctx.lineWidth = Math.max(1, 0.4 * s); ctx.stroke();
+  ctx.fillStyle = "#050405";                                 // ToF window
+  ctx.beginPath(); ctx.arc(ox, oy + 36 * s, Math.max(1.5, 1.6 * s), 0, 7); ctx.fill();
+}
+// one colour for the LED at every brightness: a 645 nm red LED doesn't shift towards orange when driven harder,
+// so only the value changes (constant R:G:B ratio, sRGB-encoded linear light)
+const RED = [255, 22, 14];
+const enc = l => Math.pow(Math.min(1, l), 1 / 2.2);
+const LED_CSS = Array.from({ length: 256 }, (_, d) => {
+  const v = enc(d / 255);
+  return `rgb(${(RED[0] * v) | 0},${(RED[1] * v) | 0},${(RED[2] * v) | 0})`;
+});
+const ledColor = d => LED_CSS[d];
+const DUTY_CSS = Array.from({ length: 256 }, (_, d) => `rgb(${d},${(d * RED[1] / 255) | 0},${(d * RED[2] / 255) | 0})`);   // raw 8-bit value, same hue
+
+// through-fabric light field: 3 samples per LED pitch, shared by both views. Each lit LED adds a soft core (the 1.5 mm
+// spacer softens the pixel), one separable blur adds the halo spreading in the cloth, then a fixed-hue tone map.
+// shortcut: the halo is a fixed Gaussian, not a measured fabric spread function; replace with a measured one if needed.
+const SS = 4, PAD = 3, SC = SS >> 1;                       // samples per pitch, border, LED centre sample
+const FW = (COLS + 2 * PAD) * SS, FH = (ROWS + 2 * PAD) * SS;
+const LED_Y0 = Math.min(...LY);
+const field = new Float32Array(FW * FH), tmp = new Float32Array(FW * FH);
+const fieldC = document.createElement("canvas"); fieldC.width = FW; fieldC.height = FH;
+const fieldX = fieldC.getContext("2d"), fieldImg = fieldX.createImageData(FW, FH);
+const CORE = [];
+for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) CORE.push([dx, dy, Math.exp(-(dx * dx + dy * dy) / (2 * 1.0 * 1.0))]);
+const coreSum = CORE.reduce((a, c) => a + c[2], 0);
+const HR = 4;                                                // halo: two box blurs of radius 4 per axis ~ Gaussian, sigma ~3.7 samples (~1.9 mm)
+function boxH(src, dst) {                                    // running-sum box blur along x, O(1) per sample
+  const n = 2 * HR + 1;
+  for (let y = 0; y < FH; y++) {
+    const o = y * FW; let a = 0;
+    for (let x = 0; x <= HR; x++) a += src[o + x];
+    for (let x = 0; x < FW; x++) {
+      dst[o + x] = a / n;
+      const add = x + HR + 1, sub = x - HR;
+      if (add < FW) a += src[o + add];
+      if (sub >= 0) a -= src[o + sub];
+    }
+  }
+}
+function boxV(src, dst) {
+  const n = 2 * HR + 1;
+  for (let x = 0; x < FW; x++) {
+    let a = 0;
+    for (let y = 0; y <= HR; y++) a += src[y * FW + x];
+    for (let y = 0; y < FH; y++) {
+      dst[y * FW + x] = a / n;
+      const add = y + HR + 1, sub = y - HR;
+      if (add < FH) a += src[add * FW + x];
+      if (sub >= 0) a -= src[sub * FW + x];
+    }
+  }
+}
+const halo = new Float32Array(FW * FH);
+const FAB_T = 0.35, EXPOSE = 30;                             // fabric transmission, display exposure (tone map strength)
+const TONE = new Uint8ClampedArray(1024 * 3);                // light level 0..4 in 1024 steps -> RGB, hue fixed
+for (let i = 0; i < 1024; i++) {
+  const v = enc(1 - Math.exp(-(i / 256) * EXPOSE * FAB_T));
+  TONE[i * 3] = RED[0] * v; TONE[i * 3 + 1] = RED[1] * v; TONE[i * 3 + 2] = RED[2] * v;
+}
+function buildField() {
+  field.fill(0);
+  for (let i = 0; i < N; i++) {
+    const d = duty[i]; if (!d) continue;
+    const l = d / 255 / coreSum;
+    const bx = (COL[i] - C_MIN + PAD) * SS + SC, by = (ROW[i] + PAD) * SS + SC;
+    for (const [dx, dy, w] of CORE) field[(by + dy) * FW + bx + dx] += l * w;
+  }
+  boxH(field, tmp); boxV(tmp, halo); boxH(halo, tmp); boxV(tmp, halo);
+  const px = fieldImg.data;
+  for (let o = 0, p = 0; o < FW * FH; o++, p += 4) {          // core + halo -> fixed-hue colour
+    const l = field[o] + 0.35 * halo[o] * coreSum;
+    const t = Math.min(1023, (l * 256) | 0) * 3;
+    px[p] = TONE[t]; px[p + 1] = TONE[t + 1]; px[p + 2] = TONE[t + 2]; px[p + 3] = 255;
+  }
+  fieldX.putImageData(fieldImg, 0, 0);
+}
+const WEAVE = new Map();                                     // cached twill pattern per scale
+function weave(ctx, s, w, h) {
+  const k = Math.max(2, Math.round(0.9 * s));
+  if (!WEAVE.has(k)) {
+    const t = document.createElement("canvas"); t.width = t.height = k;
+    const g = t.getContext("2d"); g.strokeStyle = "rgba(0,0,0,.55)"; g.lineWidth = Math.max(0.5, 0.35 * s);
+    g.beginPath(); g.moveTo(0, 0); g.lineTo(k, k); g.moveTo(-k, 0); g.lineTo(k, 2 * k); g.moveTo(0, -k); g.lineTo(2 * k, k); g.stroke();
+    WEAVE.set(k, t);
+  }
+  ctx.save(); ctx.globalAlpha = 0.33; ctx.fillStyle = ctx.createPattern(WEAVE.get(k), "repeat"); ctx.fillRect(0, 0, w, h); ctx.restore();
+}
+
+// one path per duty level: ~256 fills a frame instead of 3,699 style changes; LEDs outside the view are skipped
+function fillBuckets(ctx, H, oy, s, shape, ox, css, offCss) {
+  const paths = new Map(), m = 3 * s;
+  for (let i = 0; i < N; i++) {
+    const y = oy + LY[i] * s; if (y < -m || y > H + m) continue;
+    const d = duty[i];
+    let p = paths.get(d); if (!p) { p = new Path2D(); paths.set(d, p); }
+    shape(p, ox + LX[i] * s, y);
+  }
+  for (const [d, p] of paths) { ctx.fillStyle = d ? css[d] : offCss; ctx.fill(p); }
+}
+
+function drawTie(ctx, W, H, s, ox, oy, view) {
+  ctx.fillStyle = "#08070a"; ctx.fillRect(0, 0, W, H);
+  ctx.save();
+  tiePath(ctx, s, ox, oy);
+  ctx.fillStyle = view === "bare" ? "#121013" : "#0f0d10"; ctx.fill();
+  ctx.clip();
+  if (view === "bare") {                                      // black coverlay + 0603 LEDs at 45 deg
+    const k = Math.SQRT1_2, ax = 0.8 * s * k, ay = 0.8 * s * k, bx = -0.4 * s * k, by = 0.4 * s * k;
+    fillBuckets(ctx, H, oy, s, (path, x, y) => {             // a 1.6 x 0.8 mm rectangle turned 45 deg
+      path.moveTo(x - ax - bx, y - ay - by); path.lineTo(x + ax - bx, y + ay - by);
+      path.lineTo(x + ax + bx, y + ay + by); path.lineTo(x - ax + bx, y - ay + by); path.closePath();
+    }, ox, LED_CSS, "#2b2729");
+  } else if (view === "duty") {
+    const p = M.pitch * s;
+    fillBuckets(ctx, H, oy, s, (path, x, y) => path.rect(x - p / 2, y - p / 2, p + 0.5, p + 0.5), ox, DUTY_CSS, DUTY_CSS[0]);
+  } else {                                                    // through fabric: the shared light field, smoothly scaled
+    const P = M.pitch;
+    ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = "high";
+    const half = (SC + 0.5) / SS * P;                        // LED centre sample -> its mm position
+    ctx.drawImage(fieldC, ox + ((C_MIN - PAD) * P - half) * s, oy + (LED_Y0 - PAD * P - half) * s, FW / SS * P * s, FH / SS * P * s);
+    weave(ctx, s, W, H);
+  }
+  ctx.restore();
+  tiePath(ctx, s, ox, oy); ctx.strokeStyle = "#2a252e"; ctx.lineWidth = 1; ctx.stroke();
+  knot(ctx, s, ox, oy);
+}
+
+function fit(c) {
+  const r = c.getBoundingClientRect(), dpr = Math.min(2, window.devicePixelRatio || 1);
+  const w = Math.min(4096, Math.max(1, Math.round(r.width * dpr))), h = Math.min(4096, Math.max(1, Math.round(r.height * dpr)));
+  if (c.width !== w || c.height !== h) { c.width = w; c.height = h; }
+  return dpr;
+}
+function sizeTie() {                                         // from the stage's own height: never from the canvas' parent,
+  const stage = document.querySelector(".stage");            // which the canvas itself would grow (a resize feedback loop)
+  const cs = getComputedStyle(stage);
+  const h = Math.max(100, stage.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom));
+  const s = h / (Y_BOT - Y_TOP);
+  tieC.style.width = Math.ceil(76 * s) + "px";
+  tieC.style.height = h + "px";
+}
+function draw() {
+  if (st.view === "fabric") buildField();                     // once per frame, both views read it
+  let dpr = fit(tieC);
+  const sT = tieC.height / (Y_BOT - Y_TOP);
+  drawTie(tctx, tieC.width, tieC.height, sT, tieC.width / 2, -Y_TOP * sT, "fabric" === st.view ? "fabric" : st.view);
+  const half = 32;                                            // loupe window marker
+  tctx.strokeStyle = "#ff4a2e88"; tctx.lineWidth = Math.max(1, dpr);
+  tctx.strokeRect(tieC.width / 2 - 30 * sT, (st.loupeY - half - Y_TOP) * sT, 60 * sT, 2 * half * sT);
+  dpr = fit(loupeC);
+  const sL = loupeC.height / (2 * half + 6);
+  drawTie(lctx, loupeC.width, loupeC.height, sL, loupeC.width / 2, (half + 3 - st.loupeY) * sL, st.view);
+  document.getElementById("loupeTag").textContent = `Loupe · ${Math.round(st.loupeY - half)}–${Math.round(st.loupeY + half)} mm from the flex top · ${st.view === "fabric" ? "through fabric" : st.view === "bare" ? "bare flex" : "8-bit duty per LED"}`;
+}
+
+// ============================================================ UI
+const $ = id => document.getElementById(id);
+const showsEl = $("shows");
+SHOWS.forEach((s, k) => {
+  const b = document.createElement("button");
+  b.textContent = `${k + 1}  ${s.name}`; b.dataset.k = k;
+  b.addEventListener("click", () => { if (k === 0) { st.dist = 30; $("dist").value = 30; } else nextShow(k); });
+  showsEl.appendChild(b);
+});
+$("autoBtn").addEventListener("click", e => { st.auto = !st.auto; e.currentTarget.setAttribute("aria-pressed", st.auto); updateUi(); });
+$("fastBtn").addEventListener("click", e => { st.fast = !st.fast; e.currentTarget.setAttribute("aria-pressed", st.fast); updateUi(); });
+$("dist").addEventListener("input", e => { st.dist = +e.target.value; });
+document.querySelectorAll("[data-d]").forEach(b => b.addEventListener("click", () => { st.dist = +b.dataset.d; $("dist").value = st.dist; }));
+document.querySelectorAll("#viewSeg [data-v]").forEach(b => b.addEventListener("click", () => {
+  st.view = b.dataset.v; document.querySelectorAll("#viewSeg [data-v]").forEach(x => x.setAttribute("aria-pressed", x === b)); }));
+tieC.addEventListener("click", e => {
+  const r = tieC.getBoundingClientRect(), mm = (e.clientY - r.top) / r.height * (Y_BOT - Y_TOP) + Y_TOP;
+  st.loupeY = Math.max(32, Math.min(M.flex_len - 26, mm));
+});
+
+// button: same timing logic the firmware would run on the GPIO (debounced edges in ms)
+const btn = { down: false, tDown: 0, held: false, clicks: 0, tUp: 0 };
+function btnPress() { if (btn.down) return; btn.down = true; btn.tDown = st.t; btn.held = false; $("hwBtn").classList.add("down"); }
+function btnRelease() {
+  if (!btn.down) return; btn.down = false; $("hwBtn").classList.remove("down");
+  if (btn.held) return;
+  btn.clicks++; btn.tUp = st.t;
+}
+function btnTick() {
+  if (btn.down && !btn.held && st.t - btn.tDown >= 2000) { btn.held = true; btn.clicks = 0; st.on = !st.on; updateUi(); }
+  if (!btn.down && btn.clicks && st.t - btn.tUp > 300) {
+    if (st.on) { if (btn.clicks >= 2) st.bright = (st.bright + 1) % 3; else nextShow(); }
+    btn.clicks = 0; updateUi();
+  }
+}
+const hb = $("hwBtn");
+hb.addEventListener("pointerdown", e => { e.preventDefault(); hb.setPointerCapture(e.pointerId); btnPress(); });
+hb.addEventListener("pointerup", btnRelease); hb.addEventListener("pointercancel", btnRelease);
+window.addEventListener("keydown", e => {
+  if (e.code === "Space" && !e.repeat) { e.preventDefault(); btnPress(); }
+  const k = +e.key; if (k >= 1 && k <= SHOWS.length && !e.repeat) showsEl.children[k - 1].click();
+});
+window.addEventListener("keyup", e => { if (e.code === "Space") { e.preventDefault(); btnRelease(); } });
+
+const bars = $("bars");
+for (let i = 0; i < 16; i++) { const b = document.createElement("i"); b.title = `SCAN${i}`; bars.appendChild(b); }
+
+function updateUi() {
+  const s = SHOWS[st.cur];
+  const calm = st.mix > 128;
+  $("showName").textContent = !st.on ? "Off" : calm ? "Breathe" : s.name;
+  $("showDesc").textContent = !st.on ? "Hold the button 2 s to switch on. Off-state drain ≈ 5 µA." : calm ? SHOWS[0].desc : s.desc;
+  [...showsEl.children].forEach((b, k) => b.setAttribute("aria-pressed", k === (calm ? 0 : st.cur)));
+  $("cycleInfo").textContent = st.auto ? `next in ${Math.max(0, Math.ceil(((st.fast ? 20000 : 120000) - (st.t - st.lastSwitch)) / 1000))} s` : "manual";
+  $("btnInfo").textContent = `${st.on ? "on" : "off"} · brightness ${[100, 60, 35][st.bright]} %`;
+}
+function updateReadouts() {
+  const fill = iLedNow / (N * HW.iFull);
+  const over = st.on || st.power > 0 ? HW.overhead : 0.005;
+  const tot = iLedNow + over;
+  $("fill").textContent = (fill * 100).toFixed(1) + " %";
+  $("iLed").textContent = iLedNow.toFixed(0) + " mA";
+  $("iOver").textContent = over >= 1 ? over.toFixed(1) + " mA" : "5 µA (off)";
+  $("iTot").textContent = `${tot.toFixed(0)} mA · ${(tot * HW.vbat / 1000).toFixed(2)} W`;
+  $("life").textContent = over < 1 ? "years (self-discharge)" : (HW.usable / tot).toFixed(1) + " h";
+  let mx = 0; for (let i = 0; i < 16; i++) mx = Math.max(mx, lineMa[i]);
+  $("iLine").textContent = mx.toFixed(0) + " mA";
+  const scale = Math.max(400, mx);
+  [...bars.children].forEach((b, i) => { b.style.height = (lineMa[i] / scale * 100) + "%"; });
+  const cp = $("capPill"); cp.textContent = capOn ? "25 % cap active" : "cap idle"; cp.className = "pill" + (capOn ? " on" : "");
+  $("tof").textContent = st.tof.toFixed(1) + " cm";
+  $("mixOut").textContent = Math.round(st.mix / 2.56) + " %";
+  $("proxState").textContent = st.near ? (st.farMs ? `close · leaving in ${((5000 - st.farMs) / 1000).toFixed(1)} s` : "close · calm mode")
+                                       : (st.nearMs ? `approaching · ${((1500 - st.nearMs) / 1000).toFixed(1)} s` : "nobody close");
+  const pct = d => ((d - 10) / 190 * 100) + "%";
+  $("proxDot").style.left = pct(st.dist);
+  $("zoneNear").style.left = 0; $("zoneNear").style.width = pct(60);
+  $("mark60").style.left = pct(60); $("mark90").style.left = pct(90); $("lbl60").style.left = pct(60); $("lbl90").style.left = pct(90);
+}
+
+// ============================================================ main loop: fixed 20 ms steps (50 fps), as on the MCU
+let last = performance.now(), acc = 0, uiTick = 0;
+function loop(now) {
+  acc += Math.min(200, now - last); last = now;
+  // at most 3 catch-up steps per frame: a slow frame must not make the next one slower (time just runs slower then)
+  for (let k = 0; acc >= 20 && k < 3; k++) { step(20); btnTick(); acc -= 20; }
+  if (acc > 20) acc = 0;
+  draw();
+  if (++uiTick % 6 === 0) { updateReadouts(); updateUi(); }
+  requestAnimationFrame(loop);
+}
+window.addEventListener("resize", sizeTie);
+sizeTie(); updateUi(); updateReadouts();
+requestAnimationFrame(loop);
+window.__ember = { draw, st, duty, SHOWS, N, step, btnPress, btnRelease, btnTick, nextShow, iLed: () => iLedNow, lineMa };              // for checks from the console
+</script>
+</body>
+</html>
