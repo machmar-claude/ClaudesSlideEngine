@@ -6,7 +6,8 @@ how to control it) · [PixelPine](https://machmar.github.io/ClaudesSlideEngine/d
 (a 12-slide talk about a toy locomotive, train theme, in Czech) · [Impedance](https://machmar.github.io/ClaudesSlideEngine/demo/Impedance-demo/deck.html)
 (a 14-slide talk on measuring impedance with stepped process animations, scope theme, in Czech) · [Ember](https://machmar.github.io/ClaudesSlideEngine/demo/Ember-demo/deck.html)
 (an 8-slide talk about an LED-matrix necktie with its simulator live in a slide, ember theme, in Czech) · [Lookout](https://machmar.github.io/ClaudesSlideEngine/demo/Lookout-demo/deck.html)
-(an 11-slide talk about a smart bird feeder with a block-diagram tour and live demo slides, feeder theme, in Czech). Open in Firefox, Chrome or Edge, press → or scroll
+(an 11-slide talk about a smart bird feeder with a block-diagram tour and live demo slides, feeder theme, in Czech) · [Organ](https://machmar.github.io/ClaudesSlideEngine/demo/Organ-demo/deck.html)
+(a 23-slide talk comparing pipe-organ mechanisms with electronics, flat organ theme, in Czech). Open in Firefox, Chrome or Edge, press → or scroll
 the mouse wheel.
 
 > **This is meant for Claude, not really for people.** It is the toolkit Claude (Anthropic's AI assistant, here
@@ -67,6 +68,7 @@ scroll wheel, speaker notes and a talk timer. The core is neutral; **[themes](th
 | `demo/Impedance-demo/` | A real talk built with the scope theme (Czech; every content slide is a canvas animation stepped with → / ←, real simulation data in `media/data.js`). |
 | `demo/Ember-demo/` | A real talk built with the ember theme (Czech, 8 slides about an LED-matrix necktie), with its browser simulator bundled in `sim/` and live inside slide 5. |
 | `demo/Lookout-demo/` | A real talk built with the feeder theme (Czech; a stepped block-diagram tour, live simulator slides with a slide-out phone drawer). |
+| `demo/Organ-demo/` | A real talk built with the organ theme (Czech, 23 slides: the history of the pipe organ told through electronics, hand-drawn SVG schematics, two translated Wikimedia diagrams). |
 | `tools/test-harness.js` | Lets an automated browser step through animations frame by frame. |
 | `tools/check-deck.js` | Finds overflowing elements, stray font sizes, missing notes and repeated transitions. |
 | `tools/themes.py` | Checks every theme and regenerates the catalogue in `themes/README.md`. |

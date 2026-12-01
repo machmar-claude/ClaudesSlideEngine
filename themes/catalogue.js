@@ -91,6 +91,35 @@ window.SE_CATALOGUE = {
    }
   },
   {
+   "name": "organ",
+   "title": "Organ (pipe organ, flat)",
+   "description": "A flat, minimal pipe-organ look: a rank of pipes that rises over the screen, the sliders of a slider chest that shift across with their holes lining up, a stop-knob pull and a pipe-valve swing for elements, a thin-line organ front whose pipes speak, and square stop knobs as progress. No glow, no rounded corners.",
+   "accent": "#A8322D",
+   "options": {
+    "data-organ-bg": "colour the pipes and sliders of the transitions are painted in (default #1d1b19)"
+   },
+   "preview": {
+    "drawstop": "<h2 data-fx=\"drawstop\">Pulled out like a stop</h2>",
+    "pallet": "<div class=\"card\" data-fx=\"pallet\"><p class=\"big\">16 Hz</p></div>"
+   },
+   "provides": {
+    "transitions": [
+     "pipe-rise",
+     "slider-shift"
+    ],
+    "effects": [
+     "drawstop",
+     "pallet"
+    ],
+    "ambients": [
+     "facade"
+    ],
+    "dots": [
+     "stop-dots"
+    ]
+   }
+  },
+  {
    "name": "pixelpine",
    "title": "PixelPine (LED tree)",
    "description": "Glowing LED matrix wipes and a twinkling LED background, from the PixelPine Christmas tree talk.",

@@ -117,6 +117,7 @@ them when the slide is left, and the overview, the planner and `tools/check-deck
 | **core** (built into `engine.js`) | neutral: cube turns, iris, blinds, dissolve, zoom, vortex and the automatic element builds | 10 transitions, 13 effects, 2 dot styles | | [showcase](../demo/showcase/deck.html) |
 | [**ember**](ember/README.md) | An LED-tie look: a multiplexed-matrix wipe that writes the next slide scan line by scan line, a slide that grows out of the knot in the shape of a necktie, a spark that runs round a card and lights it, embers drifting up a dark slide, and stitches along a seam as progress. | 2 transitions, 1 effect, 1 ambient, 1 dot style | electronics, fashion, glow, led | [Ember-demo](../demo/Ember-demo/deck.html) |
 | [**feeder**](feeder/README.md) | A bird-feeder look: a flock of birds that sweeps the next slide in, seed that pours down and piles up into it, cards that fly in and land like birds, a snowy winter dusk with birds on the twigs, and a perch rail as progress. | 2 transitions, 1 effect, 1 ambient, 1 dot style | birds, nature, playful | [Lookout-demo](../demo/Lookout-demo/deck.html) |
+| [**organ**](organ/README.md) | A flat, minimal pipe-organ look: a rank of pipes that rises over the screen, the sliders of a slider chest that shift across with their holes lining up, a stop-knob pull and a pipe-valve swing for elements, a thin-line organ front whose pipes speak, and square stop knobs as progress. No glow, no rounded corners. | 2 transitions, 2 effects, 1 ambient, 1 dot style | flat, mechanical, music | [Organ-demo](../demo/Organ-demo/deck.html) |
 | [**pixelpine**](pixelpine/README.md) | Glowing LED matrix wipes and a twinkling LED background, from the PixelPine Christmas tree talk. | 4 transitions, 1 ambient, 1 dot style | electronics, glow, led | [PixelPine-demo](../demo/PixelPine-demo/deck.html) |
 | [**pmic**](pmic/README.md) | Power-management look: PWM pulse-train and power-up-sequence wipes, a converter-ringing settle effect, PCB traces with pulses and a staircase of rising supply rails as progress. | 2 transitions, 1 effect, 1 ambient, 1 dot style | electronics, pcb, power |  |
 | [**scope**](scope/README.md) | An oscilloscope look: a beam that writes the next slide, a CRT switch-off, a graticule with phosphor traces, SVG lines that draw themselves. | 2 transitions, 1 effect, 1 ambient | electronics, glow, measurement | [Impedance-demo](../demo/Impedance-demo/deck.html) |
@@ -141,11 +142,13 @@ them when the slide is left, and the overview, the planner and `tools/check-deck
 | `led-rain` | [pixelpine](pixelpine/README.md) |
 | `led-spiral` | [pixelpine](pixelpine/README.md) |
 | `none` | core |
+| `pipe-rise` | [organ](organ/README.md) |
 | `pwm-wipe` | [pmic](pmic/README.md) |
 | `rail-sweep` | [pmic](pmic/README.md) |
 | `scan-mux` | [ember](ember/README.md) |
 | `scope-sweep` | [scope](scope/README.md) |
 | `seed-fall` | [feeder](feeder/README.md) |
+| `slider-shift` | [organ](organ/README.md) |
 | `steam` | [train](train/README.md) |
 | `tie-drop` | [ember](ember/README.md) |
 | `track` | [train](train/README.md) |
@@ -160,10 +163,12 @@ them when the slide is left, and the overview, the planner and `tools/check-deck
 |---|---|
 | `count` | core |
 | `depart` | [train](train/README.md) |
+| `drawstop` | [organ](organ/README.md) |
 | `fade` | core |
 | `flip` | core |
 | `letters` | core |
 | `list` | core |
+| `pallet` | [organ](organ/README.md) |
 | `perch` | [feeder](feeder/README.md) |
 | `pop` | core |
 | `power` | core |
@@ -185,6 +190,7 @@ them when the slide is left, and the overview, the planner and `tools/check-deck
 | name | theme |
 |---|---|
 | `embers` | [ember](ember/README.md) |
+| `facade` | [organ](organ/README.md) |
 | `leds` | [pixelpine](pixelpine/README.md) |
 | `rails` | [pmic](pmic/README.md) |
 | `scope-grid` | [scope](scope/README.md) |
@@ -201,6 +207,7 @@ them when the slide is left, and the overview, the planner and `tools/check-deck
 | `perch-dots` | [feeder](feeder/README.md) |
 | `rails-dots` | [pmic](pmic/README.md) |
 | `stitch-dots` | [ember](ember/README.md) |
+| `stop-dots` | [organ](organ/README.md) |
 | `track` | [train](train/README.md) |
 
 ### By tag
@@ -210,9 +217,12 @@ them when the slide is left, and the overview, the planner and `tools/check-deck
 | birds | [feeder](feeder/README.md) |
 | electronics | [ember](ember/README.md), [pixelpine](pixelpine/README.md), [pmic](pmic/README.md), [scope](scope/README.md) |
 | fashion | [ember](ember/README.md) |
+| flat | [organ](organ/README.md) |
 | glow | [ember](ember/README.md), [pixelpine](pixelpine/README.md), [scope](scope/README.md) |
 | led | [ember](ember/README.md), [pixelpine](pixelpine/README.md) |
 | measurement | [scope](scope/README.md) |
+| mechanical | [organ](organ/README.md) |
+| music | [organ](organ/README.md) |
 | nature | [feeder](feeder/README.md) |
 | pcb | [pmic](pmic/README.md) |
 | playful | [feeder](feeder/README.md), [train](train/README.md) |

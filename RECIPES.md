@@ -6,7 +6,7 @@ trick for a kind of information, an interaction): one row each, with the deck an
 row when you find a better way. Rows are short; the deck itself is the full example to copy from.
 
 Slide links point at the deck source; open the deck and press the slide number (or add `#n` to its URL).
-Decks: [showcase](demo/showcase/deck.html) · [PixelPine](demo/PixelPine-demo/deck.html) · [Nudgy](demo/Nudgy-demo/deck.html) · [Impedance](demo/Impedance-demo/deck.html) (slide ids in the Czech decks) · PMIC talk (`presentation/deck.html` in the author's project, English; not yet in the repo) · [Ember](demo/Ember-demo/deck.html) (Czech, ember theme) · [Lookout](demo/Lookout-demo/deck.html) (Czech, feeder theme).
+Decks: [showcase](demo/showcase/deck.html) · [PixelPine](demo/PixelPine-demo/deck.html) · [Nudgy](demo/Nudgy-demo/deck.html) · [Impedance](demo/Impedance-demo/deck.html) (slide ids in the Czech decks) · PMIC talk (`presentation/deck.html` in the author's project, English; not yet in the repo) · [Ember](demo/Ember-demo/deck.html) (Czech, ember theme) · [Lookout](demo/Lookout-demo/deck.html) (Czech, feeder theme) · [Organ](demo/Organ-demo/deck.html) (Czech, organ theme).
 
 ## Opening, structure, closing
 
@@ -96,3 +96,18 @@ Deck: [Impedance](demo/Impedance-demo/deck.html) (Czech, scope theme).
 | Power tree of a real board | Left: 3 SVG boxes in a row (input → protection → PMIC in accent colour) with a 32 px source label; right: a two-column table (rail name, voltage in accent colour, counts up); say in the label that it is community reverse engineering, not an official schematic | PMIC `slide 9` |
 | Block diagram with inputs left and outputs right | One tall accent box (title rotated 90°) with three white boxes on each side joined by short lines; keep labels ≤ 2 short lines at 32 px so they fit | PMIC `slide 8` |
 | Photo + close-up of a board | Two photos side by side in white rounded frames (810 × 544 px); on the overview one photo gets an accent-colour ellipse (inline `<svg>` over the `<img>`, same viewBox as the picture) around the part, the other is `data-fx="scan"`; one 32 px caption under each | PMIC `slide 9` |
+
+## Comparisons, analogies and borrowed pictures (Organ talk: pipe organ ↔ electronics)
+
+| need | solution | where |
+|---|---|---|
+| A history told in order, without a timeline slide | Every heading gets a 32 px monospace kicker with its date or era in the accent (`3. st. př. n. l. · Alexandrie`, `1841 · Cavaillé-Coll`); the kickers read as a running timeline across the deck | Organ, all slides |
+| The parts of something no single photo shows whole (a console: keyboards, stop knobs, pedals) | Three equal columns: a close-up photo each (same height, `data-fx="pallet"`), the part's name in 40 px bold, one 32 px line on what it does | Organ slide 4 |
+| One domain explained through another (X = Y) | A two-column table "theirs ↔ ours" (32 px, first column bold) beside one photo; every row is one pair, so the `rows` build brings the analogy in pair by pair | Organ slide 5 |
+| A mechanism next to its equivalent circuit | Two inline SVGs side by side at 1:1 px (cross-section left, schematic right, same colours for the same parts: air blue, leather brown, valve accent), short labels in the drawings and one 32 px legend line under them (`R = …, C = …, NMOS = …`); `data-fx="trace"` (scope) draws both | Organ slide 14 |
+| Two chains of stages compared | Two rows of five equal boxes in one SVG (top row in the subject's colour, bottom row in ink, last box of each in the accent) with dashed vertical lines pairing the stages; 2–3 KPI cards under it | Organ slide 16 |
+| How big something is, to scale | Inline SVG at a fixed px per metre on a ground line: a human silhouette and the objects in a row, sizes in metres under the ground, name and frequency above each; the one that doesn't fit runs off the top with "(cut off)" next to its label. KPI cards with a source line beside it | Organ slide 10 |
+| A diagram from Wikimedia Commons in another language | Download the SVG original (not the PNG preview), replace the strings inside its `<text>` elements, set a `viewBox` on the root to crop to the part you need, raise the `font-size` of the labels for the projector and swap the font family; keep the licence (CC BY-SA stays CC BY-SA) and say "translated" in the credits | Organ slides 8, 12 |
+| Picture credits for many Commons images | Last slide after the closing one: two `ul` columns at 32 px, "subject: author, licence", one line "all from Wikimedia Commons, schematics own" | Organ slide 23 |
+| A list of named items that belong to a few families (organ stops, components) | Legend column on the left (square colour marker, bold family name, one short 32 px line explaining it), the real list in 2–3 columns of `ul` with the same square markers (`li::before`), items that can't be classed get an empty outlined square; the source named in the kicker | Organ slide 7 |
+| A flat, non-"glowy" look | Headings with `data-fx="drawstop"` (organ theme) instead of the core letter glow, pictures with `fade`, cards with a 6 px top rule instead of a rounded box; deck CSS sets `border-radius:0; box-shadow:none` on the timer, counter, help panel and overview thumbnails; avoid `iris`, `dissolve`, LED wipes | Organ deck CSS |
